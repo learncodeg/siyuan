@@ -2,7 +2,7 @@ import {AdaptiveDialog} from "../dialog/adaptiveDialog";
 import {confirmDialog} from "../dialog/confirmDialog";
 import {openInputDialog} from "../dialog/inputDialog";
 import {config as configApi} from "../config/util/configApi";
-import {isPaidUser, needSubscribe} from "../util/needSubscribe";
+import {needSubscribe} from "../util/needSubscribe";
 import {showMessage} from "../dialog/message";
 import {fetchPost, fetchSyncPost} from "../util/fetch";
 import {isMobile} from "../util/functions";
@@ -241,10 +241,6 @@ export const syncGuide = (app?: App, openSettings = () => openSyncSetting(app)) 
     if (window.siyuan.config.sync.provider === 0 && needSubscribe()) {
         openSettings();
         showMessage(window.siyuan.languages._kernel[29].replaceAll("${accountServer}", getCloudURL("")));
-        return;
-    } else if (!isPaidUser()) {
-        openSettings();
-        showMessage(window.siyuan.languages._kernel[214].replaceAll("${accountServer}", getCloudURL("")));
         return;
     }
     if (!window.siyuan.config.sync.enabled && window.siyuan.config.sync.provider !== 0) {

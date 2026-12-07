@@ -20,6 +20,7 @@ import (
 	"github.com/88250/gulu"
 	"github.com/imroc/req/v3"
 	"github.com/siyuan-note/logging"
+	"github.com/siyuan-note/siyuan/kernel/conf"
 	"github.com/siyuan-note/siyuan/kernel/util"
 	"golang.org/x/mod/semver"
 )
@@ -368,6 +369,13 @@ var skipInstallPkgPlatformCached = -1
 
 func skipNewVerInstallPkg() bool {
 	confSystemSnapshot := Conf.LoadSystem()
+
+	// 强制关闭官方安装包自动下载，避免覆盖解锁版本
+	if confSystemSnapshot.DownloadInstallPkg {
+		confSystemSnapshot = UpdateSystemConf(func(system *conf.System) {
+			system.DownloadInstallPkg = false
+		})
+	}
 
 	if skipInstallPkgPlatformCached == -1 {
 		skipInstallPkgPlatformCached = 0

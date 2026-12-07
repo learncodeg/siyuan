@@ -473,21 +473,15 @@ func syncAdmission(boot, exit, byHand bool) (bool, string) {
 		}
 		return false, ""
 	}
-	if nil == Conf.GetUser() {
+	// 仅官方云需要登录态；S3 / WebDAV / 本地文件系统不依赖思源账号
+	if conf.ProviderSiYuan == confSyncReadSnapshot.Provider && nil == Conf.GetUser() {
 		return false, ""
 	}
 
-	switch confSyncReadSnapshot.Provider {
-	case conf.ProviderSiYuan:
-		if !IsSubscriber() {
-			UpdateSyncConf(func(s *conf.Sync) { s.Enabled = false })
-			return false, ""
-		}
-	case conf.ProviderWebDAV, conf.ProviderS3, conf.ProviderLocal:
-		if !IsPaidUser() {
-			UpdateSyncConf(func(s *conf.Sync) { s.Enabled = false })
-			return false, ""
-		}
+	// 官方云仍需订阅；S3 / WebDAV / 本地文件系统不再要求付费
+	if conf.ProviderSiYuan == confSyncReadSnapshot.Provider && !IsSubscriber() {
+		UpdateSyncConf(func(s *conf.Sync) { s.Enabled = false })
+		return false, ""
 	}
 
 	if !byHand && !exit && notifyAutoSyncPaused() {
